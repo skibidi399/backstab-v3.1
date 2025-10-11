@@ -44,7 +44,7 @@ local glidestabEnabled = false
 local glidestabLastTime = 0
 local GLIDESTAB_COOLDOWN = 3        -- 3 seconds cooldown after firing
 local GLIDESTAB_BESIDE_TIMEOUT = 1  -- wait up to 1 second to become "beside" killer
-local GLIDESTAB_DURATION = 0.9      -- look+dagger time
+local GLIDESTAB_DURATION = 0.4    -- look+dagger time
 local GLIDESTAB_CHECK_RATE = 0.06
 local TARGET_ANIM_ID = "89448354637442" -- animation id to watch for
 -- new: aiming mode for techs ("Character" or "Camera")
@@ -439,7 +439,7 @@ local function isBesideKiller(hrp, khrp, range)
     local unitRel = rel.Unit
     local sideDot = math.abs(unitRel:Dot(khrp.CFrame.RightVector))
     -- threshold tuned so player must be roughly to side; adjust (0.6) if needed
-    return sideDot >= 0.7
+    return sideDot >= 0.9
 end
 
 
@@ -1177,7 +1177,6 @@ task.spawn(function()
 
                                     if passesDotCheck and behindDist <= range and dist <= range then
                                         if isPlayerCharacter(killer) then
-                                            if daggerbtn and daggerbtn:FindFirstChild("Helpless") then return end
                                             shouldTrigger = true
                                         end
                                     end
@@ -1317,9 +1316,6 @@ task.spawn(function()
                 if not hrp or not khrp then break end
 
                 -- ensure we're still beside (so teleport only occurs while beside)
-                if not isBesideKiller(hrp, khrp, range) then
-                    break
-                end
 
                 -- compute behind position and preserve player's Y to avoid vertical snap
                 local lookVec = (khrp.CFrame and khrp.CFrame.LookVector) and khrp.CFrame.LookVector.Unit or (khrp.Position - hrp.Position).Unit
